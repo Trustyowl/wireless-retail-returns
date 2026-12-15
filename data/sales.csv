@@ -1,0 +1,17 @@
+sale_id,sale_date,store,phone_model,sale_price_usd
+1,2026-11-02,West Park,Harbor X,699
+2,2026-11-02,Cedar Point,Harbor X,699
+3,2026-11-03,West Park,Meadow A,399
+4,2026-11-03,Cedar Point,Ridge Fold,1099
+5,2026-11-04,West Park,Harbor X,699
+6,2026-11-05,Cedar Point,Harbor X,699
+7,2026-11-05,West Park,Meadow A,399
+8,2026-11-06,Cedar Point,Harbor X,699
+9,2026-11-07,West Park,Ridge Fold,1099
+10,2026-11-08,Cedar Point,Meadow A,399
+11,2026-11-09,West Park,Harbor X,699
+12,2026-11-09,Cedar Point,Meadow A,399
+13,2026-11-10,Cedar Point,Ridge Fold,1099
+14,2026-11-11,West Park,Harbor X,699
+15,2026-11-12,Cedar Point,Meadow A,399
+16,2026-11-13,West Park,Harbor X,699
