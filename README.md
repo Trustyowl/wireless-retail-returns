@@ -27,8 +27,18 @@ SELECT COUNT(*) AS phones_returned FROM returns;
 
 The foreign-key check should return no rows, and the counts should be 16 sales and 5 returns. The database lives in memory and closes when you leave SQLite.
 
+## Return rates by phone model
+
+After loading the data, run `.read sql/return_rates_by_model.sql` in the same SQLite session. The query divides returned units by all sold units for each model. The left join keeps models with zero returns in the results.
+
+| Phone model | Units sold | Units returned | Return rate |
+| --- | ---: | ---: | ---: |
+| Ridge Fold | 3 | 2 | 66.67% |
+| Harbor X | 8 | 3 | 37.50% |
+| Meadow A | 5 | 0 | 0.00% |
+
+Harbor X had the most returns in the sample. Ridge Fold had the highest return rate, with two returns out of three sales.
+
 ## Next milestone
 
-Write a SQL query that joins sales to returns and reports units sold, units returned, and return rate by model. Use all sold units as the denominator and keep models with zero returns in the results. Then compare the ranking by return count with the ranking by return rate.
-
-Later, summarize return reasons by store and model and build a one-page Power BI dashboard.
+Summarize return reasons by model and store. Those results will help shape the one-page Power BI dashboard.
