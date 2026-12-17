@@ -39,6 +39,20 @@ After loading the data, run `.read sql/return_rates_by_model.sql` in the same SQ
 
 Harbor X had the most returns in the sample. Ridge Fold had the highest return rate, with two returns out of three sales.
 
+## Return reasons by model and store
+
+After loading the data, run `.read sql/return_reasons_by_model_and_store.sql`. The query links each return to its original sale and counts returns by the store that sold the phone, phone model, and recorded reason.
+
+| Selling store | Phone model | Return reason | Units returned |
+| --- | --- | --- | ---: |
+| Cedar Point | Harbor X | Activation issue | 1 |
+| Cedar Point | Harbor X | Changed mind | 1 |
+| Cedar Point | Ridge Fold | Battery life | 1 |
+| West Park | Harbor X | Changed mind | 1 |
+| West Park | Ridge Fold | Size and weight | 1 |
+
+Changed mind was the only reason recorded at both stores, and both of those returns were for the Harbor X.
+
 ## Next milestone
 
-Summarize return reasons by model and store. Those results will help shape the one-page Power BI dashboard.
+Build the one-page Power BI dashboard with sales totals, return rates by model, and a breakdown of return reasons by store.
