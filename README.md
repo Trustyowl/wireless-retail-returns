@@ -53,6 +53,29 @@ After loading the data, run `.read sql/return_reasons_by_model_and_store.sql`. T
 
 Changed mind was the only reason recorded at both stores, and both of those returns were for the Harbor X.
 
+## Power BI dashboard dataset
+
+Run these commands in the same SQLite session after loading the sample data. They write `dashboard_sales.csv` in the repository root.
+
+```text
+.headers on
+.mode csv
+.once dashboard_sales.csv
+.read sql/dashboard_sales.sql
+```
+
+The export has one row per sale. The `is_returned` column is 1 for returned units and 0 for all other sales. Return dates and reasons are blank when there is no matching return.
+
+Import the CSV as a table named `Dashboard Sales` and use these measures. Format `Return Rate` as a percentage.
+
+```dax
+Units Sold = COUNTROWS('Dashboard Sales')
+Units Returned = SUM('Dashboard Sales'[is_returned])
+Return Rate = DIVIDE([Units Returned], [Units Sold])
+```
+
+The unfiltered report should show **16 units sold**, **5 units returned**, and a **31.25% return rate**.
+
 ## Next milestone
 
-Build the one-page Power BI dashboard with sales totals, return rates by model, and a breakdown of return reasons by store.
+Build the report page with three KPI cards, a return-rate chart by phone model, and a return-reason chart by selling store. Filter the reason chart to returned units.
