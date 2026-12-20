@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Wireless Retail Returns | Dashboard</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #142538;
+      --muted: #506174;
+      --line: #dce5eb;
+      --track: #edf2f5;
+      --blue: #254f84;
+      --teal: #007668;
+      --amber: #98500d;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: #f3f7fa;
+      color: var(--ink);
+      font: 16px/1.5 "Segoe UI", system-ui, sans-serif;
+    }
+    main { max-width: 1100px; margin: auto; padding: 48px 24px; }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: end;
+      justify-content: space-between;
+      gap: 20px;
+      padding-bottom: 22px;
+      border-bottom: 1px solid var(--line);
+    }
+    h1 { margin: 0; font-size: clamp(2rem, 5vw, 3rem); line-height: 1.12; }
+    h2 { margin: 0; font-size: 1.24rem; }
+    p { margin: 6px 0 0; color: var(--muted); }
+    label { display: block; margin-bottom: 5px; font-weight: 600; }
+    select {
+      min-width: 170px;
+      padding: 9px 13px;
+      border: 1px solid #8b9cad;
+      border-radius: 7px;
+      color: var(--ink);
+      background: #fff;
+      font: inherit;
+    }
+    select:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+    .kpis, .charts { display: grid; gap: 16px; margin-top: 18px; }
+    .kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .charts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .panel {
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 21px;
+    }
+    .kpis .panel { border-top: 4px solid var(--blue); }
+    .kpis .panel:nth-child(2) { border-top-color: var(--amber); }
+    .kpis .panel:nth-child(3) { border-top-color: var(--teal); }
+    .kpis h2 { font-size: .95rem; color: var(--muted); }
+    output { display: block; font-size: clamp(1.6rem, 4vw, 2.45rem); font-weight: 700; }
+    output, .bar-value { font-variant-numeric: tabular-nums; }
+    ul { list-style: none; margin: 19px 0 0; padding: 0; }
+    li + li { margin-top: 13px; }
+    .bar-label { display: flex; justify-content: space-between; align-items: end; gap: 8px; }
+    .bar-value { flex-shrink: 0; font-size: .88rem; color: var(--muted); }
+    meter {
+      display: block;
+      width: 100%;
+      height: 10px;
+      margin-top: 5px;
+      appearance: none;
+      border: 0;
+      background: var(--track);
+      border-radius: 8px;
+    }
+    meter::-webkit-meter-bar { background: var(--track); border: 0; border-radius: 8px; }
+    meter::-webkit-meter-optimum-value { background: var(--teal); border-radius: 8px; }
+    meter::-moz-meter-bar { background: var(--teal); border-radius: 8px; }
+    #returns-chart meter::-webkit-meter-optimum-value { background: var(--blue); }
+    #returns-chart meter::-moz-meter-bar { background: var(--blue); }
+    @media (max-width: 660px) {
+      main { padding: 26px 15px; }
+      .kpis { gap: 8px; }
+      .kpis .panel { padding: 11px 8px; }
+      .kpis h2 { font-size: .78rem; }
+      .kpis output { font-size: clamp(1.25rem, 5vw, 1.65rem); }
+      .charts { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <div>
+        <h1>Wireless Retail Returns</h1>
+        <p>Simulated sales and returns · November 2026</p>
+      </div>
+      <div>
+        <label for="store">Selling store</label>
+        <select id="store">
+          <option value="">All stores</option>
+        </select>
+      </div>
+    </header>
+    <section class="kpis" aria-label="Sales and return totals" aria-live="polite">
+      <section class="panel"><h2>Units sold</h2><output id="units-sold"></output></section>
+      <section class="panel"><h2>Units returned</h2><output id="units-returned"></output></section>
+      <section class="panel"><h2>Return rate</h2><output id="return-rate"></output></section>
+    </section>
+    <section class="charts" aria-label="Sales and return breakdowns">
+      <section class="panel" aria-labelledby="model-heading">
+        <h2 id="model-heading">Return rate by phone model</h2>
+        <p>Returns divided by units sold for each model</p>
+        <ul id="models-chart"></ul>
+      </section>
+      <section class="panel" aria-labelledby="reasons-heading">
+        <h2 id="reasons-heading">Return reasons by store</h2>
+        <p>Units returned by recorded reason and selling store</p>
+        <ul id="returns-chart"></ul>
+      </section>
+    </section>
+  </main>
+  <script type="application/json" id="sales-data">
+[
+  [1, "West Park", "Harbor X", null],
+  [2, "Cedar Point", "Harbor X", "Changed mind"],
+  [3, "West Park", "Meadow A", null],
+  [4, "Cedar Point", "Ridge Fold", "Battery life"],
+  [5, "West Park", "Harbor X", null],
+  [6, "Cedar Point", "Harbor X", "Activation issue"],
+  [7, "West Park", "Meadow A", null],
+  [8, "Cedar Point", "Harbor X", null],
+  [9, "West Park", "Ridge Fold", "Size and weight"],
+  [10, "Cedar Point", "Meadow A", null],
+  [11, "West Park", "Harbor X", null],
+  [12, "Cedar Point", "Meadow A", null],
+  [13, "Cedar Point", "Ridge Fold", null],
+  [14, "West Park", "Harbor X", "Changed mind"],
+  [15, "Cedar Point", "Meadow A", null],
+  [16, "West Park", "Harbor X", null]
+]
+  </script>
+  <script>
+    // Snapshot of sale_id, store, phone_model and return_reason from sql/dashboard_sales.sql.
+    const sales = JSON.parse(document.getElementById("sales-data").textContent)
+      .map(([, store, model, reason]) => ({ store, model, reason }));
+    const storeFilter = document.getElementById("store");
+    const modelChart = document.getElementById("models-chart");
+    const returnsChart = document.getElementById("returns-chart");
+    const percent = new Intl.NumberFormat("en-US", {
+      style: "percent", minimumFractionDigits: 2, maximumFractionDigits: 2
+    });
+
+    for (const store of [...new Set(sales.map(sale => sale.store))].sort()) {
+      const option = document.createElement("option");
+      option.value = store;
+      option.textContent = store;
+      storeFilter.append(option);
+    }
+
+    function chartRow(label, summary, value, max) {
+      const row = document.createElement("li");
+      const heading = document.createElement("div");
+      heading.className = "bar-label";
+      const name = document.createElement("span");
+      name.textContent = label;
+      const text = document.createElement("span");
+      text.className = "bar-value";
+      text.textContent = summary;
+      heading.append(name, text);
+      const bar = document.createElement("meter");
+      bar.max = max;
+      bar.value = value;
+      bar.setAttribute("aria-label", label);
+      row.append(heading, bar);
+      return row;
+    }
+
+    function render() {
+      const selected = sales.filter(sale => !storeFilter.value || sale.store === storeFilter.value);
+      const models = new Map();
+      const reasons = new Map();
+      let returned = 0;
+
+      for (const sale of selected) {
+        const model = models.get(sale.model) ?? { sold: 0, returned: 0 };
+        model.sold += 1;
+        models.set(sale.model, model);
+        if (sale.reason !== null) {
+          returned += 1;
+          model.returned += 1;
+          const label = sale.store + " · " + sale.reason;
+          reasons.set(label, (reasons.get(label) ?? 0) + 1);
+        }
+      }
+
+      document.getElementById("units-sold").textContent = selected.length;
+      document.getElementById("units-returned").textContent = returned;
+      document.getElementById("return-rate").textContent = selected.length
+        ? percent.format(returned / selected.length) : "—";
+
+      const modelRows = [...models].sort(([nameA, a], [nameB, b]) =>
+        b.returned / b.sold - a.returned / a.sold || nameA.localeCompare(nameB));
+      modelChart.replaceChildren(...modelRows.map(([name, model]) => {
+        const rate = model.returned / model.sold;
+        return chartRow(name, percent.format(rate) + " · " + model.returned + "/" + model.sold, rate, 1);
+      }));
+
+      const reasonRows = [...reasons].sort(([nameA, a], [nameB, b]) =>
+        b - a || nameA.localeCompare(nameB));
+      const maxCount = Math.max(1, ...reasons.values());
+      returnsChart.replaceChildren(...reasonRows.map(([name, count]) =>
+        chartRow(name, String(count), count, maxCount)));
+    }
+
+    storeFilter.addEventListener("change", render);
+    render();
+  </script>
+</body>
+</html>
