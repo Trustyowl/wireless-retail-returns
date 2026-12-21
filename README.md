@@ -76,6 +76,23 @@ Return Rate = DIVIDE([Units Returned], [Units Sold])
 
 The unfiltered report should show **16 units sold**, **5 units returned**, and a **31.25% return rate**.
 
-## Next milestone
+## Build the report page
 
-Build the report page with three KPI cards, a return-rate chart by phone model, and a return-reason chart by selling store. Filter the reason chart to returned units.
+Open [dashboard.html](dashboard.html) in a browser to preview the layout and test the store filter. To build the native report in Power BI Desktop, generate the CSV with `python export_dashboard.py` or the SQLite commands above. Import it as `Dashboard Sales` and add the three DAX measures one at a time. Set `is_returned` to Whole number and format Return Rate as a percentage with two decimal places.
+
+On the View ribbon, open Theme settings and select Import theme to apply [power-bi-theme.json](power-bi-theme.json). Use a single report page with the store slicer and KPI cards across the top, and the two charts below.
+
+| Visual | Fields |
+| --- | --- |
+| Selling store slicer | `store` |
+| Three cards | Units Sold, Units Returned, and Return Rate |
+| Return rate by phone model | Bar chart with `phone_model` on the category axis and Return Rate as the value. Sort by Return Rate descending and enable data labels. |
+| Return reasons by store | Stacked bar chart with `return_reason` on the category axis, `store` as the legend, and Units Returned as the value. Apply `is_returned = 1` to this visual only. |
+
+Check the totals with the store slicer before saving the report.
+
+| Selling store | Units sold | Units returned | Return rate |
+| --- | ---: | ---: | ---: |
+| All stores | 16 | 5 | 31.25% |
+| Cedar Point | 8 | 3 | 37.50% |
+| West Park | 8 | 2 | 25.00% |
