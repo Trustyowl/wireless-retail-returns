@@ -76,26 +76,73 @@ Return Rate = DIVIDE([Units Returned], [Units Sold])
 
 The unfiltered report should show **16 units sold**, **5 units returned**, and a **31.25% return rate**.
 
-## Build the report page
+## Build the native Power BI report
 
-Open [dashboard.html](dashboard.html) locally in a browser for the interactive preview. The native Power BI Desktop report is a separate, remaining deliverable. To build the native report in Power BI Desktop, generate the CSV with `python export_dashboard.py` or the SQLite commands above. Import it as `Dashboard Sales` and add the three DAX measures one at a time. Set `is_returned` to Whole number and format Return Rate as a percentage with two decimal places.
+The browser dashboard is an interactive preview, not a PBIX file. The next step is to build a native report in Power BI Desktop on Windows. A portable semantic-model package is now generated from the same SQL export; it requires no hardcoded CSV file path or external account.
 
-On the View ribbon, open Theme settings and select Import theme to apply [power-bi-theme.json](power-bi-theme.json). Use a single report page with the store slicer and KPI cards across the top, and the two charts below.
+### Generate the package
 
-| Visual | Fields |
+From the repository root:
+
+```bash
+python prepare_powerbi.py --output-dir powerbi_build
+python validate_powerbi.py --write-expected powerbi_build/expected_slicers.csv
+python validate_powerbi.py --self-test
+```
+
+| Generated file | Purpose |
 | --- | --- |
-| Selling store slicer | `store` |
-| Three cards | Units Sold, Units Returned, and Return Rate |
-| Return rate by phone model | Bar chart with `phone_model` on the category axis and Return Rate as the value. Sort by Return Rate descending and enable data labels. |
-| Return reasons by store | Stacked bar chart with `return_reason` on the category axis, `store` as the legend, and Units Returned as the value. Apply `is_returned = 1` to this visual only. |
+| `dashboard-sales.tmdl` | Typed model definition, embedded simulated sales, and six DAX measures |
+| `dashboard_sales.csv` | Full export for manual import or separate analysis |
+| `check_slicers.dax` | DAX query covering the overall sample, each store/model, and each store × model combination |
+| `expected_slicers.csv` | Independent SQLite results for the 12 current scenarios |
+| `power-bi-theme.json` | Color theme for the report |
 
-Check the totals with the store slicer before saving the report.
+The embedded data is a reproducible snapshot. If the source CSV files change, rerun the generator and expected-results command.
 
-| Selling store | Units sold | Units returned | Return rate |
-| --- | ---: | ---: | ---: |
-| All stores | 16 | 5 | 31.25% |
-| Cedar Point | 8 | 3 | 37.50% |
-| West Park | 8 | 2 | 25.00% |
+### Load the model in Power BI Desktop
+
+1. Start a **new blank** Power BI Desktop document; do not apply this script to an unrelated existing model.
+2. Open TMDL view, open or copy the generated `dashboard-sales.tmdl` into a new script tab, review it, and apply it. The script uses `createOrReplace` for the Dashboard Sales table, so it replaces that table if it exists.
+3. On the Home ribbon, refresh to load the embedded data. Verify that Dashboard Sales contains 16 rows and that the model has the six measures below. The source is simulated and does not require a connection to a retailer.
+4. Import the included theme using the View ribbon's theme browser.
+
+The TMDL workflow is described in [Microsoft's TMDL view documentation](https://learn.microsoft.com/en-us/power-bi/transform-model/desktop-tmdl-view). If the installed Desktop version has no TMDL view, import the generated CSV as Dashboard Sales, set the date, whole-number, fixed-decimal and text fields to their matching types, and create the measures from `prepare_powerbi.py` individually instead.
+
+### One-page report design
+
+Use a 16:9 canvas and reserve the top row for a clear title and a note that the data is fictional. Keep both slicers visible near the top, followed by cards and the charts. Use large labels and two decimal places for return rates.
+
+| Visual | Fields and settings |
+| --- | --- |
+| Store/model slicers | `store`, `phone_model`; use both independently and together |
+| Six KPI cards | Units Sold, Units Returned, Return Rate, Gross Sales Value, Returned Sales Value, Avg Days to Return |
+| Model comparison | Bar chart, `phone_model` axis, Return Rate value, descending; add Units Sold and Units Returned to tooltips |
+| Return reasons | Stacked bar chart, `return_reason` axis, `store` legend, Units Returned value; filter `is_returned = 1` on **that chart only** |
+| Store/model summary | Matrix with store and model rows, unit counts, rate, returned sales value and average days |
+| Report note | Returned sales value is original sale price, not refunds, loss or profit. No-return average is blank. |
+
+Set the slicers to interact with all visuals. Do not apply the return-only filter to the entire page, since it would distort the sold denominator.
+
+### Acceptance checks before saving
+
+Open Power BI's [DAX query view](https://learn.microsoft.com/en-us/power-bi/transform-model/dax-query-view), paste `check_slicers.dax` and run. Copy or export its result grid to a CSV or tab-delimited text file with column headers (bracketed DAX headers are accepted), then compare it locally:
+
+```bash
+python validate_powerbi.py --results powerbi_build/actual_slicers.csv
+```
+
+The verifier reports missing, extra, duplicated or incorrect scenarios and exits nonzero if they differ. Return Rate is represented as a decimal fraction in the raw query (0.3125 = 31.25%). Independently check these visual interactions:
+
+| Filter | Sold | Returned | Return rate | Returned sales value | Avg days |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| All | 16 | 5 | 31.25% | $4,295 | 4.40 |
+| Cedar Point | 8 | 3 | 37.50% | $2,497 | 4.33 |
+| West Park | 8 | 2 | 25.00% | $1,798 | 4.50 |
+| Cedar Point / Ridge Fold | 2 | 1 | 50.00% | $1,099 | 5.00 |
+| Cedar Point / Meadow A | 3 | 0 | 0.00% | $0 | blank |
+
+The local package generator and SQL validator are tested; the TMDL apply, DAX query execution and visual interactions still need to be verified inside Power BI Desktop. The expected CSV is reference data, not an actual DAX result. Save the native PBIX and capture a readable screenshot only after those checks pass.
 
 ## Interactive preview and repeatable workflow
 
@@ -127,5 +174,5 @@ If a real dataset showed this pattern, I would investigate phone-specific return
 
 ## Remaining milestones
 
-- Build and save the native Power BI Desktop report using the exported CSV and report theme.
-- Validate native report slicers against the expected store totals, capture final portfolio screenshots, and document limitations.
+- Apply the generated semantic model and build/save the native Power BI Desktop report.
+- Run the actual DAX validation and visually verify slicers in Desktop; capture final portfolio screenshots.
