@@ -2,6 +2,16 @@
 
 Which phone models have the highest return rates, and what reasons do customers give when they return them? This portfolio project is inspired by my experience in wireless retail.
 
+## Quick start
+
+- **Power BI:** download or clone the repository, extract it to a short local path on Windows, and open [Wireless Retail Returns.pbip](powerbi/Wireless%20Retail%20Returns.pbip) in a current Power BI Desktop installation. Keep the report and semantic-model folders beside the PBIP file. Refresh the model, then follow the acceptance checks below.
+- **Browser:** open [dashboard.html](dashboard.html) locally; filters and filtered CSV export work without a server.
+- **Source:** the reproducible SQL, Python, DAX, TMSL and PBIR definitions are included. No customer data, external account or hardcoded source-file path is required.
+
+![Browser dashboard overview, simulated data](portfolio/browser-overview.png)
+
+*Actual browser-dashboard screenshot, not a Power BI Desktop screenshot. See the [filtered example](portfolio/browser-filtered.png) for Cedar Point / Ridge Fold.*
+
 ## Project overview
 
 This repository starts with 16 simulated phone sales and 5 simulated returns across two fictional stores. The sample contains no customer or employer data. The numbers are for practicing analysis and should not be used to draw conclusions about real stores or phones.
@@ -76,63 +86,75 @@ Return Rate = DIVIDE([Units Returned], [Units Sold])
 
 The unfiltered report should show **16 units sold**, **5 units returned**, and a **31.25% return rate**.
 
-## Build the native Power BI report
+## Native Power BI project
 
-The browser dashboard is an interactive preview, not a PBIX file. The next step is to build a native report in Power BI Desktop on Windows. A portable semantic-model package is now generated from the same SQL export; it requires no hardcoded CSV file path or external account.
+The checked-in [Power BI project folder](powerbi/) contains an editable PBIP report with an embedded TMSL semantic model and an enhanced PBIR report definition. It includes one 1280 × 720 overview page, six KPI cards, two dropdown slicers, two bar charts, a store/model summary table, and the simulated-data and returned-value caveats. The browser version remains a separate interactive preview.
 
-### Generate the package
+### Open the report
 
-From the repository root:
+1. Download the entire repository using GitHub **Code → Download ZIP** or clone it. Extract the files to a short local path such as `C:\WirelessReturns`.
+2. Open `powerbi/Wireless Retail Returns.pbip` in the current Windows Power BI Desktop release (or use File → Open). Do not move the .pbip separately from its .Report and .SemanticModel folders. See [Microsoft's PBIP documentation](https://learn.microsoft.com/en-us/power-bi/developer/projects/projects-overview).
+3. Select **Home → Refresh** to populate the embedded 16 simulated sales. Confirm there are 16 rows and six listed measures. Use the store/model slicers and check the values below.
+4. Run the DAX query and verify the report in Desktop. If it passes, use **File → Save as** to export a native `.pbix` copy and capture an actual Desktop screenshot. A PBIP is the source project; this repository does not claim to contain a Desktop-generated PBIX.
 
-```bash
-python prepare_powerbi.py --output-dir powerbi_build
-python validate_powerbi.py --write-expected powerbi_build/expected_slicers.csv
-python validate_powerbi.py --self-test
-```
-
-| Generated file | Purpose |
-| --- | --- |
-| `dashboard-sales.tmdl` | Typed model definition, embedded simulated sales, and six DAX measures |
-| `dashboard_sales.csv` | Full export for manual import or separate analysis |
-| `check_slicers.dax` | DAX query covering the overall sample, each store/model, and each store × model combination |
-| `expected_slicers.csv` | Independent SQLite results for the 12 current scenarios |
-| `power-bi-theme.json` | Color theme for the report |
-
-The embedded data is a reproducible snapshot. If the source CSV files change, rerun the generator and expected-results command.
-
-### Load the model in Power BI Desktop
-
-1. Start a **new blank** Power BI Desktop document; do not apply this script to an unrelated existing model.
-2. Open TMDL view, open or copy the generated `dashboard-sales.tmdl` into a new script tab, review it, and apply it. The script uses `createOrReplace` for the Dashboard Sales table, so it replaces that table if it exists.
-3. On the Home ribbon, refresh to load the embedded data. Verify that Dashboard Sales contains 16 rows and that the model has the six measures below. The source is simulated and does not require a connection to a retailer.
-4. Import the included theme using the View ribbon's theme browser.
-
-The TMDL workflow is described in [Microsoft's TMDL view documentation](https://learn.microsoft.com/en-us/power-bi/transform-model/desktop-tmdl-view). If the installed Desktop version has no TMDL view, import the generated CSV as Dashboard Sales, set the date, whole-number, fixed-decimal and text fields to their matching types, and create the measures from `prepare_powerbi.py` individually instead.
-
-### One-page report design
-
-Use a 16:9 canvas and reserve the top row for a clear title and a note that the data is fictional. Keep both slicers visible near the top, followed by cards and the charts. Use large labels and two decimal places for return rates.
+### Report content
 
 | Visual | Fields and settings |
 | --- | --- |
-| Store/model slicers | `store`, `phone_model`; use both independently and together |
+| Store/model slicers | `store`, `phone_model`; both filter all data visuals |
 | Six KPI cards | Units Sold, Units Returned, Return Rate, Gross Sales Value, Returned Sales Value, Avg Days to Return |
-| Model comparison | Bar chart, `phone_model` axis, Return Rate value, descending; add Units Sold and Units Returned to tooltips |
-| Return reasons | Stacked bar chart, `return_reason` axis, `store` legend, Units Returned value; filter `is_returned = 1` on **that chart only** |
-| Store/model summary | Matrix with store and model rows, unit counts, rate, returned sales value and average days |
+| Model comparison | Bar chart, `phone_model` axis, Return Rate value, sold and returned counts in tooltips |
+| Return reasons | Stacked bar chart, `return_reason` axis, `store` legend, Units Returned value |
+| Store/model summary | Flat table, all store/model combinations, unit counts, return rate, sales values and days |
 | Report note | Returned sales value is original sale price, not refunds, loss or profit. No-return average is blank. |
 
-Set the slicers to interact with all visuals. Do not apply the return-only filter to the entire page, since it would distort the sold denominator.
+Only the return-reasons chart is scoped to `is_returned = 1`; the page and other visuals continue to use all sales so the denominator is correct.
 
-### Acceptance checks before saving
+### Reproduce from source
 
-Open Power BI's [DAX query view](https://learn.microsoft.com/en-us/power-bi/transform-model/dax-query-view), paste `check_slicers.dax` and run. Copy or export its result grid to a CSV or tab-delimited text file with column headers (bracketed DAX headers are accepted), then compare it locally:
+With Python 3.10 or newer, generate a fresh project in a **new** output folder (the generator refuses to overwrite existing reports):
 
 ```bash
-python validate_powerbi.py --results powerbi_build/actual_slicers.csv
+python build_powerbi_project.py --output-dir wireless_powerbi
+python -m unittest discover -v
+python validate_powerbi.py --self-test
 ```
 
-The verifier reports missing, extra, duplicated or incorrect scenarios and exits nonzero if they differ. Return Rate is represented as a decimal fraction in the raw query (0.3125 = 31.25%). Independently check these visual interactions:
+The generated project includes the same embedded rows and six DAX measures as the checked-in project. The [validation folder](powerbi/validation/) contains:
+
+| File | Purpose |
+| --- | --- |
+| `dashboard-sales.tmdl` | Standalone typed model script (alternative model-only setup for a blank Desktop report) |
+| `dashboard_sales.csv` | Full SQL-derived export |
+| `check_slicers.dax` | Query for all 12 current filter scenarios |
+| `expected_slicers.csv` | Independent SQLite reference results, not an actual DAX result |
+| `power-bi-theme.json` | Custom color theme |
+
+The supplied base-theme resource was produced by Microsoft's `powerbi-report-author` 0.5.0 scaffold, and the report uses the custom project palette. The PBIR definitions reference [Microsoft's public schemas](https://github.com/microsoft/json-schemas/tree/main/fabric/item/report). If the input sales/returns change, generate a new project and refresh the browser snapshot instead of editing the embedded rows manually.
+
+### Validation
+
+The checked-in PBIP report source was checked against the public JSON schemas (24 documents), and the Microsoft report-authoring CLI reported zero errors and zero warnings. The semantic model passed deserialization and serialization round-trip through Microsoft's Tabular Object Model (TOM), and the Microsoft Power Query parser accepted the embedded M expression. The Python suite, optional real Chromium browser test, optional Microsoft PBIR validation test and independent SQL checks all passed (17 tests total across the two unittest commands). The Open/Refresh and DAX engine checks inside Power BI Desktop remain required because Desktop was not available in the authoring environment.
+
+To repeat the optional report- and model-metadata checks:
+
+```bash
+# Node.js 22+, public package, no Fabric account or workspace required
+npx --package @microsoft/powerbi-report-authoring-cli@0.5.0 powerbi-report-author validate "powerbi/Wireless Retail Returns.Report"
+# .NET 8 SDK, Microsoft TOM metadata serialization only
+dotnet run --project tools/modelcheck -- "powerbi/Wireless Retail Returns.SemanticModel/model.bim"
+# Node.js 22+, Power Query/M syntax (not runtime)
+npm install --prefix tools/powerquery-check
+node tools/powerquery-check/check.cjs "powerbi/Wireless Retail Returns.SemanticModel/model.bim"
+```
+
+In Power BI's [DAX query view](https://learn.microsoft.com/en-us/power-bi/transform-model/dax-query-view), paste `powerbi/validation/check_slicers.dax`, run it, and copy or export the result grid with headers to a CSV or tab-delimited file. Compare it against the independent SQL results:
+
+```bash
+python validate_powerbi.py --results powerbi/validation/actual_slicers.csv
+```
+
+The verifier reports missing, extra, duplicated or incorrect scenarios. It returns a nonzero exit code on mismatch; Return Rate is represented as a decimal fraction in raw output (0.3125 = 31.25%). Check these visual interactions separately:
 
 | Filter | Sold | Returned | Return rate | Returned sales value | Avg days |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -142,7 +164,7 @@ The verifier reports missing, extra, duplicated or incorrect scenarios and exits
 | Cedar Point / Ridge Fold | 2 | 1 | 50.00% | $1,099 | 5.00 |
 | Cedar Point / Meadow A | 3 | 0 | 0.00% | $0 | blank |
 
-The local package generator and SQL validator are tested; the TMDL apply, DAX query execution and visual interactions still need to be verified inside Power BI Desktop. The expected CSV is reference data, not an actual DAX result. Save the native PBIX and capture a readable screenshot only after those checks pass.
+No actual DAX engine result or Power BI Desktop screenshot is represented as verified. The browser preview was genuinely rendered and tested; the [portfolio screenshots](portfolio/) show its overall and filtered states.
 
 ## Interactive preview and repeatable workflow
 
@@ -172,7 +194,6 @@ The original sale value of returned units measures exposure, not actual refunds,
 
 If a real dataset showed this pattern, I would investigate phone-specific return reasons before changing inventory or training. I would collect a larger sample, add return disposition and verified refund amounts, and compare results across dates and stores. This tiny fictional dataset demonstrates the workflow and does not establish real commercial trends.
 
-## Remaining milestones
+## Completion and handoff
 
-- Apply the generated semantic model and build/save the native Power BI Desktop report.
-- Run the actual DAX validation and visually verify slicers in Desktop; capture final portfolio screenshots.
+The analytics workflow, browser dashboard, editable native Power BI project source, generated reference data, validation tools, documentation and browser screenshots are complete and available in this repository. The remaining Windows-only acceptance step is to open and refresh the PBIP, run the DAX query, check slicer rendering and save a PBIX if needed. Do not treat file/schema checks as proof that Power BI Desktop has rendered or refreshed the report.
