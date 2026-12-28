@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "Wireless Retail Returns"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "8c045de6-b5a4-5b1b-b1f6-e2066edbda27"
+  }
+}

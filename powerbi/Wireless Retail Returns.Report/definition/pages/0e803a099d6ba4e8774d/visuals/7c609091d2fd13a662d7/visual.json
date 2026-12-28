@@ -1,0 +1,157 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.5.0/schema.json",
+  "name": "7c609091d2fd13a662d7",
+  "position": {
+    "x": 20,
+    "y": 484,
+    "width": 1240,
+    "height": 196,
+    "z": 13,
+    "tabOrder": 13
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Dashboard Sales"
+                    }
+                  },
+                  "Property": "store"
+                }
+              },
+              "queryRef": "Dashboard Sales.store",
+              "nativeQueryRef": "store"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Dashboard Sales"
+                    }
+                  },
+                  "Property": "phone_model"
+                }
+              },
+              "queryRef": "Dashboard Sales.phone_model",
+              "nativeQueryRef": "phone_model"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Dashboard Sales"
+                    }
+                  },
+                  "Property": "Units Sold"
+                }
+              },
+              "queryRef": "Dashboard Sales.Units Sold",
+              "nativeQueryRef": "Units Sold"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Dashboard Sales"
+                    }
+                  },
+                  "Property": "Units Returned"
+                }
+              },
+              "queryRef": "Dashboard Sales.Units Returned",
+              "nativeQueryRef": "Units Returned"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Dashboard Sales"
+                    }
+                  },
+                  "Property": "Return Rate"
+                }
+              },
+              "queryRef": "Dashboard Sales.Return Rate",
+              "nativeQueryRef": "Return Rate"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Dashboard Sales"
+                    }
+                  },
+                  "Property": "Gross Sales Value"
+                }
+              },
+              "queryRef": "Dashboard Sales.Gross Sales Value",
+              "nativeQueryRef": "Gross Sales Value"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Dashboard Sales"
+                    }
+                  },
+                  "Property": "Returned Sales Value"
+                }
+              },
+              "queryRef": "Dashboard Sales.Returned Sales Value",
+              "nativeQueryRef": "Returned Sales Value"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Dashboard Sales"
+                    }
+                  },
+                  "Property": "Avg Days to Return"
+                }
+              },
+              "queryRef": "Dashboard Sales.Avg Days to Return",
+              "nativeQueryRef": "Avg Days to Return"
+            }
+          ]
+        }
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Store and model summary'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

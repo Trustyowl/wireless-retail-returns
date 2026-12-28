@@ -8,11 +8,13 @@ import argparse
 import csv
 import hashlib
 import json
+import shutil
 import tempfile
 from pathlib import Path
 from uuid import NAMESPACE_URL, uuid5
 
 from prepare_powerbi import COLUMNS, MEASURES, ROOT, row_expression, build_package
+from validate_powerbi import expected_rows, write_expected
 
 NAME = "Wireless Retail Returns"
 TABLE_NAME = "Dashboard Sales"
@@ -87,7 +89,7 @@ def semantic_model(rows):
         "partitions": [{"name": TABLE_NAME, "mode": "import",
                         "source": {"type": "m", "expression": m}}],
     }
-    return {"compatibilityLevel": 1601, "model": {
+    return {"name": NAME, "id": NAME, "compatibilityLevel": 1601, "model": {
         "culture": "en-US", "sourceQueryCulture": "en-US",
         "defaultPowerBIDataSourceVersion": "powerBI_V3",
         "discourageImplicitMeasures": True,
@@ -117,12 +119,17 @@ def visual(key, visual_type, x, y, width, height, role_fields=None,
 
 
 def textbox(key, text, x, y, width, height, size, color="#142538", bold=False, order=0):
-    return visual(key, "textbox", x, y, width, height, objects={
+    item = visual(key, "textbox", x, y, width, height, objects={
         "general": props(paragraphs=[{"textRuns": [{"value": text, "textStyle": {
             "fontFamily": "Segoe UI Semibold" if bold else "Segoe UI",
             "fontSize": f"{size}px", "color": color}}],
             "horizontalTextAlignment": "left"}])
     }, order=order)
+    item["visual"]["visualContainerObjects"] = {
+        "padding": props(**{side: literal("0D") for side in ("top", "bottom", "left", "right")}),
+        "background": props(show=literal("false")),
+    }
+    return item
 
 
 def return_only_filter():
@@ -142,18 +149,18 @@ def return_only_filter():
 
 def report_visuals():
     visuals = [
-        textbox("title", NAME, 20, 12, 850, 38, 28, bold=True),
-        textbox("subtitle", "SIMULATED DATA  |  Fictional stores and phone models", 20, 50, 850, 26, 15, "#506174", order=1),
-        textbox("filter-label", "Filter report by store and phone model", 20, 83, 430, 29, 15, order=2),
+        textbox("title", NAME, 20, 6, 850, 50, 26, bold=True),
+        textbox("subtitle", "SIMULATED DATA  |  Fictional stores and phone models", 20, 56, 850, 30, 14, "#506174", order=1),
+        textbox("filter-label", "Filter report by store and phone model", 20, 102, 430, 35, 15, order=2),
     ]
     for i, (field, title) in enumerate((("store", "Store"), ("phone_model", "Phone model"))):
-        visuals.append(visual(field, "slicer", 460 + i * 400, 82, 380, 62,
+        visuals.append(visual(field, "slicer", 460 + i * 400, 88, 380, 76,
                               {"Values": [("Column", field)]},
                               objects={"data": props(mode=literal("'Dropdown'")),
                                        "header": props(show=literal("true"), text=literal("'" + title + "'"))},
                               order=3+i))
     for i, (name, _, _) in enumerate(MEASURES):
-        visuals.append(visual("card/" + name, "cardVisual", 20 + i*208, 154, 200, 105,
+        visuals.append(visual("card/" + name, "cardVisual", 20 + i*208, 172, 200, 100,
                               {"Data": [("Measure", name)]},
                               objects={
                                   "value": [{"properties": {"fontSize": literal("24D")},
@@ -161,7 +168,7 @@ def report_visuals():
                                   "label": [{"properties": {"fontSize": literal("11D")},
                                              "selector": {"id": "default"}}],
                               }, order=5+i))
-    model_chart = visual("model-rates", "clusteredBarChart", 20, 272, 610, 220,
+    model_chart = visual("model-rates", "clusteredBarChart", 20, 280, 610, 196,
                          {"Category": [("Column", "phone_model")],
                           "Y": [("Measure", "Return Rate")],
                           "Tooltips": [("Measure", "Units Sold"), ("Measure", "Units Returned")]},
@@ -170,7 +177,7 @@ def report_visuals():
         "sort": [{"field": column_or_measure("Measure", "Return Rate"), "direction": "Descending"}],
         "isDefaultSort": False}
     visuals.append(model_chart)
-    reasons = visual("reasons", "barChart", 642, 272, 618, 220,
+    reasons = visual("reasons", "barChart", 642, 280, 618, 196,
                      {"Category": [("Column", "return_reason")],
                       "Series": [("Column", "store")],
                       "Y": [("Measure", "Units Returned")]},
@@ -179,13 +186,13 @@ def report_visuals():
     visuals.append(reasons)
     # A flat store/model summary stays expanded, so all six combinations are
     # visible without drill controls. DAX values retain their native formats.
-    visuals.append(visual("summary", "tableEx", 20, 504, 1240, 170,
+    visuals.append(visual("summary", "tableEx", 20, 484, 1240, 196,
                           {"Values": [("Column", "store"), ("Column", "phone_model")] +
                            [("Measure", n) for n, _, _ in MEASURES]},
                           title="Store and model summary", order=13))
     visuals.append(textbox("caveat",
                            "Returned sales value = original sale price, not refunds, losses or profit. No-return average is blank. Small fictional sample.",
-                           20, 682, 1240, 29, 13, "#506174", order=14))
+                           20, 684, 1240, 35, 13, "#506174", order=14))
     return visuals
 
 
@@ -199,6 +206,7 @@ def build_project(project_dir, target):
         folder = Path(work) / "project"
         evidence = folder / "validation"
         build_package(Path(project_dir), evidence)
+        write_expected(expected_rows(Path(project_dir)), evidence / "expected_slicers.csv")
         with (evidence / "dashboard_sales.csv").open(newline="", encoding="utf-8") as stream:
             rows = list(csv.DictReader(stream))
         model_dir = folder / MODEL
@@ -207,6 +215,10 @@ def build_project(project_dir, target):
         write_json(folder / (NAME + ".pbip"), schema("pbip/pbipProperties", "1.0.0",
                    version="1.0", artifacts=[{"report": {"path": REPORT}}],
                    settings={"enableAutoRecovery": True}))
+        for directory, kind in ((report_dir, "Report"), (model_dir, "SemanticModel")):
+            write_json(directory / ".platform", schema("gitIntegration/platformProperties", "2.0.0",
+                       metadata={"type": kind, "displayName": NAME},
+                       config={"version": "2.0", "logicalId": lineage("platform/" + kind)}))
         write_json(model_dir / "definition.pbism",
                    schema("item/semanticModel/definitionProperties", "1.0.0",
                           version="1.0", settings={"qnaEnabled": False}))
@@ -216,22 +228,35 @@ def build_project(project_dir, target):
                           version="4.0", datasetReference={"byPath": {"path": "../" + MODEL}}))
         write_json(definition / "version.json",
                    schema(REPORT_SCHEMA + "versionMetadata", "1.0.0", version="2.0.0"))
-        version = {"visual": "2.5.0", "report": "3.1.0", "page": "2.0.0"}
-        theme = {"name": "WirelessRetail", "reportVersionAtImport": version, "type": "RegisteredResources"}
-        base = {"name": "CY25SU12", "reportVersionAtImport": version, "type": "SharedResources"}
+        version = {"visual": "2.11.0", "report": "3.4.0", "page": "2.3.1"}
+        theme = {"name": "WirelessRetail.json", "reportVersionAtImport": version, "type": "RegisteredResources"}
+        base = {"name": "Fluent2-CY26SU10", "reportVersionAtImport": version, "type": "SharedResources"}
         write_json(definition / "report.json",
-                   schema(REPORT_SCHEMA + "report", "3.1.0",
+                   schema(REPORT_SCHEMA + "report", "3.3.0",
                           themeCollection={"baseTheme": base, "customTheme": theme},
-                          resourcePackages=[{"name": "RegisteredResources", "type": "RegisteredResources",
-                                             "items": [{"name": "WirelessRetail", "path": "WirelessRetail.json",
-                                                        "type": "CustomTheme"}]}]))
+                          resourcePackages=[
+                              {"name": "SharedResources", "type": "SharedResources",
+                               "items": [{"name": base["name"], "path": "BaseThemes/" + base["name"] + ".json",
+                                          "type": "BaseTheme"}]},
+                              {"name": "RegisteredResources", "type": "RegisteredResources",
+                               "items": [{"name": "WirelessRetail.json", "path": "WirelessRetail.json",
+                                          "type": "CustomTheme"}]}],
+                          settings={"useStylableVisualContainerHeader": True,
+                                    "exportDataMode": "AllowSummarized",
+                                    "defaultDrillFilterOtherVisuals": True,
+                                    "allowChangeFilterTypes": True,
+                                    "useEnhancedTooltips": True,
+                                    "useDefaultAggregateDisplayName": True}))
+        base_theme = report_dir / "StaticResources" / "SharedResources" / "BaseThemes" / (base["name"] + ".json")
+        base_theme.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(Path(project_dir) / "power-bi-base-theme.json", base_theme)
         custom_theme = report_dir / "StaticResources" / "RegisteredResources" / "WirelessRetail.json"
         custom_theme.parent.mkdir(parents=True, exist_ok=True)
         theme_payload = json.loads((evidence / "power-bi-theme.json").read_text(encoding="utf-8"))
-        theme_payload["name"] = "WirelessRetail"
+        theme_payload["name"] = "WirelessRetail.json"
         write_json(custom_theme, theme_payload)
         write_json(definition / "pages" / "pages.json",
-                   schema(REPORT_SCHEMA + "pagesMetadata", "1.0.0",
+                   schema(REPORT_SCHEMA + "pagesMetadata", "1.1.0",
                           pageOrder=[PAGE], activePageName=PAGE))
         page_dir = definition / "pages" / PAGE
         visuals = report_visuals()
@@ -240,7 +265,7 @@ def build_project(project_dir, target):
                         for s in slicers for v in visuals
                         if v["name"] != s["name"] and v["visual"]["visualType"] != "textbox"]
         write_json(page_dir / "page.json",
-                   schema(REPORT_SCHEMA + "page", "2.0.0", name=PAGE,
+                   schema(REPORT_SCHEMA + "page", "2.1.0", name=PAGE,
                           displayName="Returns overview", displayOption="FitToPage",
                           width=WIDTH, height=HEIGHT, visualInteractions=interactions))
         for item in visuals:

@@ -1,0 +1,17 @@
+sale_id,sale_date,store,phone_model,sale_price_usd,is_returned,return_date,return_reason
+1,2026-11-02,West Park,Harbor X,699,0,,
+2,2026-11-02,Cedar Point,Harbor X,699,1,2026-11-05,Changed mind
+3,2026-11-03,West Park,Meadow A,399,0,,
+4,2026-11-03,Cedar Point,Ridge Fold,1099,1,2026-11-08,Battery life
+5,2026-11-04,West Park,Harbor X,699,0,,
+6,2026-11-05,Cedar Point,Harbor X,699,1,2026-11-10,Activation issue
+7,2026-11-05,West Park,Meadow A,399,0,,
+8,2026-11-06,Cedar Point,Harbor X,699,0,,
+9,2026-11-07,West Park,Ridge Fold,1099,1,2026-11-12,Size and weight
+10,2026-11-08,Cedar Point,Meadow A,399,0,,
+11,2026-11-09,West Park,Harbor X,699,0,,
+12,2026-11-09,Cedar Point,Meadow A,399,0,,
+13,2026-11-10,Cedar Point,Ridge Fold,1099,0,,
+14,2026-11-11,West Park,Harbor X,699,1,2026-11-15,Changed mind
+15,2026-11-12,Cedar Point,Meadow A,399,0,,
+16,2026-11-13,West Park,Harbor X,699,0,,

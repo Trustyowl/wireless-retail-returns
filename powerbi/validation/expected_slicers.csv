@@ -1,0 +1,13 @@
+Scenario,Units Sold,Units Returned,Return Rate,Gross Sales Value,Returned Sales Value,Avg Days to Return
+All stores and models,16,5,0.3125,10884,4295,4.4
+Cedar Point / Harbor X,3,2,0.6666666666666666,2097,1398,4.0
+Cedar Point / Meadow A,3,0,0.0,1197,0,
+Cedar Point / Ridge Fold,2,1,0.5,2198,1099,5.0
+Model: Harbor X,8,3,0.375,5592,2097,4.0
+Model: Meadow A,5,0,0.0,1995,0,
+Model: Ridge Fold,3,2,0.6666666666666666,3297,2198,5.0
+Store: Cedar Point,8,3,0.375,5492,2497,4.333333333333333
+Store: West Park,8,2,0.25,5392,1798,4.5
+West Park / Harbor X,5,1,0.2,3495,699,4.0
+West Park / Meadow A,2,0,0.0,798,0,
+West Park / Ridge Fold,1,1,1.0,1099,1099,5.0

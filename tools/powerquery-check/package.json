@@ -1,0 +1,8 @@
+{
+  "name": "wireless-returns-powerquery-check",
+  "private": true,
+  "version": "1.0.0",
+  "scripts": {"check": "node check.cjs"},
+  "dependencies": {"@microsoft/powerquery-parser": "6.1.0"},
+  "engines": {"node": ">=22"}
+}

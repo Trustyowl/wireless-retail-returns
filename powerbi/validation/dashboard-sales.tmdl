@@ -1,0 +1,89 @@
+createOrReplace
+
+	table 'Dashboard Sales'
+
+		measure 'Units Sold' = COALESCE(COUNTROWS('Dashboard Sales'), 0)
+			formatString: #,##0
+
+		measure 'Units Returned' = COALESCE(SUM('Dashboard Sales'[is_returned]), 0)
+			formatString: #,##0
+
+		measure 'Return Rate' = DIVIDE([Units Returned], [Units Sold])
+			formatString: 0.00%
+
+		measure 'Gross Sales Value' = COALESCE(SUM('Dashboard Sales'[sale_price_usd]), 0)
+			formatString: $#,##0.00
+
+		measure 'Returned Sales Value' = COALESCE(CALCULATE(SUM('Dashboard Sales'[sale_price_usd]), KEEPFILTERS('Dashboard Sales'[is_returned] = 1)), 0)
+			formatString: $#,##0.00
+
+		measure 'Avg Days to Return' = AVERAGEX(FILTER('Dashboard Sales', 'Dashboard Sales'[is_returned] = 1), DATEDIFF('Dashboard Sales'[sale_date], 'Dashboard Sales'[return_date], DAY))
+			formatString: 0.00
+
+		column sale_id
+			dataType: int64
+			summarizeBy: none
+			sourceColumn: sale_id
+
+		column sale_date
+			dataType: dateTime
+			summarizeBy: none
+			sourceColumn: sale_date
+			formatString: yyyy-MM-dd
+
+		column store
+			dataType: string
+			summarizeBy: none
+			sourceColumn: store
+
+		column phone_model
+			dataType: string
+			summarizeBy: none
+			sourceColumn: phone_model
+
+		column sale_price_usd
+			dataType: decimal
+			summarizeBy: none
+			sourceColumn: sale_price_usd
+			formatString: $#,##0.00
+
+		column is_returned
+			dataType: int64
+			summarizeBy: none
+			sourceColumn: is_returned
+
+		column return_date
+			dataType: dateTime
+			summarizeBy: none
+			sourceColumn: return_date
+			formatString: yyyy-MM-dd
+
+		column return_reason
+			dataType: string
+			summarizeBy: none
+			sourceColumn: return_reason
+
+		partition 'Dashboard Sales' = m
+			mode: import
+			source =
+				#table(
+					type table [sale_id = Int64.Type, sale_date = date, store = text, phone_model = text, sale_price_usd = Currency.Type, is_returned = Int64.Type, return_date = nullable date, return_reason = nullable text],
+					{
+						{1, #date(2026, 11, 2), "West Park", "Harbor X", 699, 0, null, null},
+						{2, #date(2026, 11, 2), "Cedar Point", "Harbor X", 699, 1, #date(2026, 11, 5), "Changed mind"},
+						{3, #date(2026, 11, 3), "West Park", "Meadow A", 399, 0, null, null},
+						{4, #date(2026, 11, 3), "Cedar Point", "Ridge Fold", 1099, 1, #date(2026, 11, 8), "Battery life"},
+						{5, #date(2026, 11, 4), "West Park", "Harbor X", 699, 0, null, null},
+						{6, #date(2026, 11, 5), "Cedar Point", "Harbor X", 699, 1, #date(2026, 11, 10), "Activation issue"},
+						{7, #date(2026, 11, 5), "West Park", "Meadow A", 399, 0, null, null},
+						{8, #date(2026, 11, 6), "Cedar Point", "Harbor X", 699, 0, null, null},
+						{9, #date(2026, 11, 7), "West Park", "Ridge Fold", 1099, 1, #date(2026, 11, 12), "Size and weight"},
+						{10, #date(2026, 11, 8), "Cedar Point", "Meadow A", 399, 0, null, null},
+						{11, #date(2026, 11, 9), "West Park", "Harbor X", 699, 0, null, null},
+						{12, #date(2026, 11, 9), "Cedar Point", "Meadow A", 399, 0, null, null},
+						{13, #date(2026, 11, 10), "Cedar Point", "Ridge Fold", 1099, 0, null, null},
+						{14, #date(2026, 11, 11), "West Park", "Harbor X", 699, 1, #date(2026, 11, 15), "Changed mind"},
+						{15, #date(2026, 11, 12), "Cedar Point", "Meadow A", 399, 0, null, null},
+						{16, #date(2026, 11, 13), "West Park", "Harbor X", 699, 0, null, null}
+					}
+				)

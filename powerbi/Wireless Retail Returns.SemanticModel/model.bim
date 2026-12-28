@@ -1,0 +1,154 @@
+{
+  "name": "Wireless Retail Returns",
+  "id": "Wireless Retail Returns",
+  "compatibilityLevel": 1601,
+  "model": {
+    "culture": "en-US",
+    "sourceQueryCulture": "en-US",
+    "defaultPowerBIDataSourceVersion": "powerBI_V3",
+    "discourageImplicitMeasures": true,
+    "dataAccessOptions": {
+      "legacyRedirects": true,
+      "returnErrorValuesAsNull": true
+    },
+    "tables": [
+      {
+        "name": "Dashboard Sales",
+        "lineageTag": "9719916e-b067-51e7-95d3-2dff84fe8b80",
+        "columns": [
+          {
+            "name": "sale_id",
+            "sourceColumn": "sale_id",
+            "dataType": "int64",
+            "summarizeBy": "none",
+            "lineageTag": "591ec98f-9da1-5caf-9658-ad539ec22bb4",
+            "isKey": true
+          },
+          {
+            "name": "sale_date",
+            "sourceColumn": "sale_date",
+            "dataType": "dateTime",
+            "summarizeBy": "none",
+            "lineageTag": "7e3063e5-6708-593c-8cdc-1fa0dd0ed9e6",
+            "formatString": "yyyy-MM-dd"
+          },
+          {
+            "name": "store",
+            "sourceColumn": "store",
+            "dataType": "string",
+            "summarizeBy": "none",
+            "lineageTag": "3ffe9a26-afa9-5d0a-8a46-3481ef05c77e"
+          },
+          {
+            "name": "phone_model",
+            "sourceColumn": "phone_model",
+            "dataType": "string",
+            "summarizeBy": "none",
+            "lineageTag": "313d4bb9-0026-5b7a-b262-36502ee9bdeb"
+          },
+          {
+            "name": "sale_price_usd",
+            "sourceColumn": "sale_price_usd",
+            "dataType": "decimal",
+            "summarizeBy": "none",
+            "lineageTag": "0bada3ad-de04-5385-8fee-9f4c9fc982a4",
+            "formatString": "$#,##0.00"
+          },
+          {
+            "name": "is_returned",
+            "sourceColumn": "is_returned",
+            "dataType": "int64",
+            "summarizeBy": "none",
+            "lineageTag": "415ccec6-c95f-540f-88e7-4da42549cf11"
+          },
+          {
+            "name": "return_date",
+            "sourceColumn": "return_date",
+            "dataType": "dateTime",
+            "summarizeBy": "none",
+            "lineageTag": "b68b352d-85ad-5b35-8667-9db96c0a2d2d",
+            "formatString": "yyyy-MM-dd"
+          },
+          {
+            "name": "return_reason",
+            "sourceColumn": "return_reason",
+            "dataType": "string",
+            "summarizeBy": "none",
+            "lineageTag": "b733aa50-23c4-533b-a32b-dc6cd646e187"
+          }
+        ],
+        "measures": [
+          {
+            "name": "Units Sold",
+            "expression": "COALESCE(COUNTROWS('Dashboard Sales'), 0)",
+            "formatString": "#,##0",
+            "lineageTag": "6f133a59-7525-54e6-82a8-60194292e517"
+          },
+          {
+            "name": "Units Returned",
+            "expression": "COALESCE(SUM('Dashboard Sales'[is_returned]), 0)",
+            "formatString": "#,##0",
+            "lineageTag": "3375075e-6ac4-5332-ba43-813968b89f6a"
+          },
+          {
+            "name": "Return Rate",
+            "expression": "DIVIDE([Units Returned], [Units Sold])",
+            "formatString": "0.00%",
+            "lineageTag": "0307f250-5a14-5a2e-bf4e-79f046c40139"
+          },
+          {
+            "name": "Gross Sales Value",
+            "expression": "COALESCE(SUM('Dashboard Sales'[sale_price_usd]), 0)",
+            "formatString": "$#,##0.00",
+            "lineageTag": "9f84648e-b5b4-544b-9203-97270f1a367f"
+          },
+          {
+            "name": "Returned Sales Value",
+            "expression": "COALESCE(CALCULATE(SUM('Dashboard Sales'[sale_price_usd]), KEEPFILTERS('Dashboard Sales'[is_returned] = 1)), 0)",
+            "formatString": "$#,##0.00",
+            "lineageTag": "a5662b22-300c-5131-bb8b-54e4170bb043"
+          },
+          {
+            "name": "Avg Days to Return",
+            "expression": "AVERAGEX(FILTER('Dashboard Sales', 'Dashboard Sales'[is_returned] = 1), DATEDIFF('Dashboard Sales'[sale_date], 'Dashboard Sales'[return_date], DAY))",
+            "formatString": "0.00",
+            "lineageTag": "510f0a15-9ae1-57bd-9cfa-416d5a5f7db1"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Dashboard Sales",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "#table(",
+                "    type table [sale_id = Int64.Type, sale_date = date, store = text, phone_model = text, sale_price_usd = Currency.Type, is_returned = Int64.Type, return_date = nullable date, return_reason = nullable text],",
+                "    {",
+                "        {1, #date(2026, 11, 2), \"West Park\", \"Harbor X\", 699, 0, null, null},",
+                "        {2, #date(2026, 11, 2), \"Cedar Point\", \"Harbor X\", 699, 1, #date(2026, 11, 5), \"Changed mind\"},",
+                "        {3, #date(2026, 11, 3), \"West Park\", \"Meadow A\", 399, 0, null, null},",
+                "        {4, #date(2026, 11, 3), \"Cedar Point\", \"Ridge Fold\", 1099, 1, #date(2026, 11, 8), \"Battery life\"},",
+                "        {5, #date(2026, 11, 4), \"West Park\", \"Harbor X\", 699, 0, null, null},",
+                "        {6, #date(2026, 11, 5), \"Cedar Point\", \"Harbor X\", 699, 1, #date(2026, 11, 10), \"Activation issue\"},",
+                "        {7, #date(2026, 11, 5), \"West Park\", \"Meadow A\", 399, 0, null, null},",
+                "        {8, #date(2026, 11, 6), \"Cedar Point\", \"Harbor X\", 699, 0, null, null},",
+                "        {9, #date(2026, 11, 7), \"West Park\", \"Ridge Fold\", 1099, 1, #date(2026, 11, 12), \"Size and weight\"},",
+                "        {10, #date(2026, 11, 8), \"Cedar Point\", \"Meadow A\", 399, 0, null, null},",
+                "        {11, #date(2026, 11, 9), \"West Park\", \"Harbor X\", 699, 0, null, null},",
+                "        {12, #date(2026, 11, 9), \"Cedar Point\", \"Meadow A\", 399, 0, null, null},",
+                "        {13, #date(2026, 11, 10), \"Cedar Point\", \"Ridge Fold\", 1099, 0, null, null},",
+                "        {14, #date(2026, 11, 11), \"West Park\", \"Harbor X\", 699, 1, #date(2026, 11, 15), \"Changed mind\"},",
+                "        {15, #date(2026, 11, 12), \"Cedar Point\", \"Meadow A\", 399, 0, null, null},",
+                "        {16, #date(2026, 11, 13), \"West Park\", \"Harbor X\", 699, 0, null, null}",
+                "    }",
+                ")"
+              ]
+            }
+          }
+        ]
+      }
+    ],
+    "relationships": []
+  }
+}

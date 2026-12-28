@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "Wireless Retail Returns"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "514a7b5f-edf9-5654-b3ae-5f6cb211c550"
+  }
+}
